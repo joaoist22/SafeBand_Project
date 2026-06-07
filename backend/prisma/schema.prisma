@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          Int         @id @default(autoincrement())
+  email       String      @unique
+  password    String
+  name        String
+  bloodType   String?
+  allergies   String?
+  lat       Float?
+  lon       Float?
+  wristband   Wristband?
+  sosAlerts   SosAlert[]
+  createdAt   DateTime    @default(now())
+}
+
+model Wristband {
+  deviceId    String      @id
+  battery     Int         @default(100)
+  lastZone    String?
+  userId      Int?        @unique
+  user        User?       @relation(fields: [userId], references: [id])
+  updatedAt   DateTime    @updatedAt
+}
+
+model SosAlert {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  zone      String
+  info      String?
+  resolved  Boolean  @default(false)
+  lat       Float?
+  lon       Float?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
